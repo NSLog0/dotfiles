@@ -1,13 +1,45 @@
 #!/bin/bash
+# Usage: ./install.sh [--links-only]
+set -euo pipefail
 
-# install brew
-# /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh)"
+DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# brew bundle
+# Symlink a repo file into place, keeping any existing file as a backup.
+link() {
+  local src="$DOTFILES/$1" dest="$2"
+  mkdir -p "$(dirname "$dest")"
+  [ "$(readlink "$dest" || true)" = "$src" ] && return
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    mv "$dest" "$dest.bak-$(date +%Y%m%d%H%M%S)"
+  fi
+  ln -s "$src" "$dest"
+  echo "linked $dest"
+}
 
-# sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+link vim/vimrc              "$HOME/.vimrc"
+link nvim/init.vim          "$HOME/.config/nvim/init.vim"
+link nvim/coc-settings.json "$HOME/.config/nvim/coc-settings.json"
+link tmux/tmux.conf         "$HOME/.tmux.conf"
+link zsh/zshrc              "$HOME/.zshrc"
 
-chsh -s /usr/local/bin/zsh
+[ "${1:-}" = "--links-only" ] && exit 0
 
-ln -s ~/dotfiles/vim/vimrc ~/.vimrc
-ln -s ~/dotfiles/tmux/tmux.conf ~/.tmux.conf
+if ! command -v brew >/dev/null; then
+  echo "Install Homebrew first: https://brew.sh" >&2
+  exit 1
+fi
+brew bundle --file="$DOTFILES/Brewfile"
+
+if [ ! -d "$HOME/.oh-my-zsh" ]; then
+  RUNZSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+fi
+
+# Python used by Neovim, independent of Homebrew's python
+NVIM_PY="$HOME/.local/share/nvim/python"
+[ -x "$NVIM_PY/bin/python" ] || uv venv --python 3.13 --managed-python "$NVIM_PY"
+uv pip install --python "$NVIM_PY/bin/python" pynvim jedi-language-server
+
+# vim-plug and plugins
+PLUG="$HOME/.vim/autoload/plug.vim"
+[ -f "$PLUG" ] || curl -fsSLo "$PLUG" --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+nvim --headless -c 'PlugInstall --sync' -c 'qa!'

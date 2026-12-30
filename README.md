@@ -3,8 +3,10 @@
 # Installation
 
 ```
-$ ./install.sh
+$ ./install.sh               # everything
+$ ./install.sh --links-only  # only the config symlinks
 ```
+Existing files are moved to `<name>.bak-<timestamp>`. Put secrets in `~/.zshrc.local`, which is not tracked.
 # if you are:
 
 Nodejs, React, TypeScript, JavaScript, PHP, Python, Ruby developer this repo is for you
@@ -16,7 +18,6 @@ Nodejs, React, TypeScript, JavaScript, PHP, Python, Ruby developer this repo is 
 - yarn
 - zsh
 - tmux
-- alacritty
 - font-hack-nerd-font
 - postman
 - iterm2
