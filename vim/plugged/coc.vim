@@ -65,6 +65,12 @@ let g:coc_global_extensions = [
 if executable(expand('~/.local/share/nvim/python/bin/jedi-language-server'))
   call coc#config('jedi.executable.command', expand('~/.local/share/nvim/python/bin/jedi-language-server'))
 endif
+" Trusted TypeScript kept outside any project. Do not enable tsserver.useLocalTsdk:
+" it runs code from node_modules of whatever project is opened. This variable also
+" takes precedence over a project's own .vim/coc-settings.json at startup.
+if filereadable(expand('~/.local/share/nvim/typescript/node_modules/typescript/bin/tsc'))
+  let g:Coc_tsserver_path = expand('~/.local/share/nvim/typescript/node_modules/typescript/bin/tsc')
+endif
 " Use Tab to jump to next snippet placeholder
 let g:coc_snippet_next = '<S-Tab>'
 

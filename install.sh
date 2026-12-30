@@ -39,6 +39,9 @@ NVIM_PY="$HOME/.local/share/nvim/python"
 [ -x "$NVIM_PY/bin/python" ] || uv venv --python 3.13 --managed-python "$NVIM_PY"
 uv pip install --python "$NVIM_PY/bin/python" pynvim jedi-language-server autopep8
 
+# TypeScript used by Neovim, so tsserver never runs from a project's node_modules
+npm install --ignore-scripts --no-audit --no-fund --prefix "$HOME/.local/share/nvim/typescript" typescript@6.0.3
+
 # vim-plug and plugins
 PLUG="$HOME/.vim/autoload/plug.vim"
 [ -f "$PLUG" ] || curl -fsSLo "$PLUG" --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
