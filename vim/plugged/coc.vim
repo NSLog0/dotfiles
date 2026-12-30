@@ -26,7 +26,6 @@ nmap <silent> gi <Plug>(coc-implementation)
 nmap <silent> gr <Plug>(coc-references)
 nmap <silent> [g <Plug>(coc-diagnostic-prev)
 nmap <silent> ]g <Plug>(coc-diagnostic-next)
-nmap <leader> gn <Plug>(coc-rename)
 nnoremap <silent> K :call <SID>show_documentation()<CR>
 " inoremap <expr> <S-Tab> pumvisible() ? "\<C-n>" : "\<S-Tab>"
 inoremap <silent><expr> <Tab>

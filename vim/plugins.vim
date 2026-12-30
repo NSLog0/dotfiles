@@ -22,6 +22,5 @@ Plug 'junegunn/vim-easy-align'
 Plug 'sainnhe/everforest'
 Plug 'arcticicestudio/nord-vim'
 Plug 'hashivim/vim-terraform'
-Plug 'maxmellon/vim-jsx-pretty'
 Plug 'folke/tokyonight.nvim'
 call plug#end()

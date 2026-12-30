@@ -16,6 +16,6 @@
 " syntax enable
 " colorscheme tender
 
-" set background=dark
+set background=dark
 " colorscheme everforest
 colorscheme tokyonight-moon
