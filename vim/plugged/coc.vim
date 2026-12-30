@@ -61,6 +61,10 @@ let g:coc_global_extensions = [
       \ 'coc-eslint',
       \ 'coc-highlight',
       \ 'coc-html']
+" jedi from the dedicated Python venv (see settings.vim)
+if executable(expand('~/.local/share/nvim/python/bin/jedi-language-server'))
+  call coc#config('jedi.executable.command', expand('~/.local/share/nvim/python/bin/jedi-language-server'))
+endif
 " Use Tab to jump to next snippet placeholder
 let g:coc_snippet_next = '<S-Tab>'
 

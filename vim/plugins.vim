@@ -23,4 +23,8 @@ Plug 'sainnhe/everforest'
 Plug 'arcticicestudio/nord-vim'
 Plug 'hashivim/vim-terraform'
 Plug 'folke/tokyonight.nvim'
+if has('nvim')
+  Plug 'folke/snacks.nvim'
+  Plug 'coder/claudecode.nvim'
+endif
 call plug#end()
