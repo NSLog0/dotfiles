@@ -1,10 +1,10 @@
 nnoremap <leader>ff :ALEFix<CR>
 let g:ale_fixers = {
       \ '*': ['remove_trailing_lines', 'trim_whitespace'],
-      \  'javascript': ['eslint','prettier'],
-      \  'typescript': ['eslint','prettier'],
-      \  'javascriptreact': ['eslint','prettier'],
-      \  'typescriptreact': ['eslint','prettier'],
+      \  'javascript': ['eslint'],
+      \  'typescript': ['eslint'],
+      \  'javascriptreact': ['eslint'],
+      \  'typescriptreact': ['eslint'],
       \  'python': ['autopep8'],
       \  'scss': ['stylelint'],
       \  'ruby': ['rubocop'],

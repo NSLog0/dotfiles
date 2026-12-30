@@ -28,5 +28,6 @@
     "__pycache__",
     "venv"
   ],
+  "tsserver.useLocalTsdk": true,
   "snippets.ultisnips.pythonPrompt": false
 }
