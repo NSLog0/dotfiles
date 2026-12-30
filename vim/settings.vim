@@ -33,9 +33,9 @@ autocmd FileType python : set tabstop=4 shiftwidth=4 softtabstop=4 smarttab expa
 autocmd BufEnter *.{js,jsx,ts,tsx,py} :syntax sync fromstart
 autocmd BufLeave *.{js,jsx,ts,tsx,py} :syntax sync clear
 
-" Dedicated venv (pynvim + jedi-language-server), so Homebrew upgrades can't break it.
+" Dedicated venv (pynvim, jedi-language-server, autopep8), so Homebrew upgrades can't break it.
 " Recreate: uv venv --python 3.13 --managed-python ~/.local/share/nvim/python
-"           uv pip install --python ~/.local/share/nvim/python/bin/python pynvim jedi-language-server
+"           uv pip install --python ~/.local/share/nvim/python/bin/python pynvim jedi-language-server autopep8
 let g:python3_host_prog = expand('~/.local/share/nvim/python/bin/python')
 
 " for set vim-polyglot

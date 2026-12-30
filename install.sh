@@ -37,7 +37,7 @@ fi
 # Python used by Neovim, independent of Homebrew's python
 NVIM_PY="$HOME/.local/share/nvim/python"
 [ -x "$NVIM_PY/bin/python" ] || uv venv --python 3.13 --managed-python "$NVIM_PY"
-uv pip install --python "$NVIM_PY/bin/python" pynvim jedi-language-server
+uv pip install --python "$NVIM_PY/bin/python" pynvim jedi-language-server autopep8
 
 # vim-plug and plugins
 PLUG="$HOME/.vim/autoload/plug.vim"
