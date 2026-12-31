@@ -1,4 +1,13 @@
-nnoremap <leader>ff :ALEFix<CR>
+" JS/TS: indent and spacing from TypeScript's own formatter, then eslint --fix.
+" Everything else: the ALE fixers below.
+function! s:format() abort
+  if &filetype =~# '^\(javascript\|typescript\)' && get(g:, 'coc_service_initialized', 0)
+        \ && CocAction('hasProvider', 'format')
+    call CocAction('format')
+  endif
+  ALEFix
+endfunction
+nnoremap <silent> <leader>ff :call <SID>format()<CR>
 let g:ale_fixers = {
       \ '*': ['remove_trailing_lines', 'trim_whitespace'],
       \  'javascript': ['eslint'],
