@@ -1,159 +1,105 @@
-# If you come from bash you might have to change your $PATH.
-# export PATH=$HOME/bin:/usr/local/bin:$PATH
+# Works on macOS and on Linux/WSL. Everything optional is loaded only if installed.
 
-# Path to your oh-my-zsh installation.
+# ---------- PATH ----------
+typeset -U path PATH fpath   # no duplicates
+
+for brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+  [[ -x $brew ]] && { eval "$($brew shellenv)"; break; }
+done
+unset brew
+
+[[ $OSTYPE == darwin* ]] && path=(/usr/local/bin $path)
+path=("$HOME/.local/bin" $path)
+
+# ---------- oh-my-zsh ----------
 export ZSH="$HOME/.oh-my-zsh"
-
-# Set name of the theme to load --- if set to "random", it will
-# load a random theme each time oh-my-zsh is loaded, in which case,
-# to know which specific one was loaded, run: echo $RANDOM_THEME
-# See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
 ZSH_THEME="robbyrussell"
 
-# Set list of themes to pick from when loading at random
-# Setting this variable when ZSH_THEME=random will cause zsh to load
-# a theme from this variable instead of looking in $ZSH/themes/
-# If set to an empty array, this variable will have no effect.
-# ZSH_THEME_RANDOM_CANDIDATES=( "robbyrussell" "agnoster" )
+plugins=(git)
+(( $+commands[python3] )) && plugins+=(python)
+# Optional extras, picked up once cloned into ~/.oh-my-zsh/custom/plugins.
+# zsh-syntax-highlighting has to be last.
+for p in zsh-autosuggestions zsh-syntax-highlighting; do
+  [[ -d $ZSH/custom/plugins/$p ]] && plugins+=($p)
+done
+unset p
 
-# Uncomment the following line to use case-sensitive completion.
-# CASE_SENSITIVE="true"
+[[ -r $ZSH/oh-my-zsh.sh ]] && source "$ZSH/oh-my-zsh.sh"
 
-# Uncomment the following line to use hyphen-insensitive completion.
-# Case-sensitive completion must be off. _ and - will be interchangeable.
-# HYPHEN_INSENSITIVE="true"
+# ---------- Environment ----------
+[[ $OSTYPE == darwin* ]] && export LANG=en_US.UTF-8 || export LANG=${LANG:-C.UTF-8}
+if (( $+commands[nvim] )); then
+  export EDITOR=nvim
+  alias vim='nvim' vi='nvim'
+  alias oldvim='\vim'
+fi
 
-# Uncomment one of the following lines to change the auto-update behavior
-# zstyle ':omz:update' mode disabled  # disable automatic updates
-# zstyle ':omz:update' mode auto      # update automatically without asking
-# zstyle ':omz:update' mode reminder  # just remind me to update when it's time
+# ---------- Node (nvm) ----------
+# Loading nvm takes about half a second, so put the default Node on PATH now
+# and load nvm itself the first time it is used.
+export NVM_DIR="$HOME/.nvm"
+() {
+  local v script
+  [[ -r $NVM_DIR/alias/default ]] && v=$(<"$NVM_DIR/alias/default")
+  while [[ -n $v && -r $NVM_DIR/alias/$v ]]; do v=$(<"$NVM_DIR/alias/$v"); done   # lts/* -> lts/name -> version
+  local -a found=("$NVM_DIR"/versions/node/v${v#v}*/bin(Nn))
+  (( $#found )) && path=("$found[-1]" $path)
 
-# Uncomment the following line to change how often to auto-update (in days).
-# zstyle ':omz:update' frequency 13
+  for script in "$NVM_DIR/nvm.sh" "${HOMEBREW_PREFIX:-/nonexistent}/opt/nvm/nvm.sh"; do
+    [[ -s $script ]] && { _nvm_script=$script; break; }
+  done
+}
+if [[ -n $_nvm_script ]]; then
+  nvm() {
+    unfunction nvm
+    source "$_nvm_script"
+    nvm "$@"
+  }
+fi
 
-# Uncomment the following line if pasting URLs and other text is messed up.
-# DISABLE_MAGIC_FUNCTIONS="true"
+# ---------- Tools ----------
+# j <folder>: jump to a folder you have visited
+for f in "${HOMEBREW_PREFIX:-/nonexistent}/etc/profile.d/autojump.sh" /usr/share/autojump/autojump.zsh; do
+  [[ -s $f ]] && { source "$f"; break; }
+done
+unset f
 
-# Uncomment the following line to disable colors in ls.
-# DISABLE_LS_COLORS="true"
+# fzf: Ctrl-R searches history, Ctrl-T finds files, Alt-C changes folder
+if (( $+commands[fzf] )) && [[ -t 0 ]]; then
+  if fzf --zsh &>/dev/null; then
+    source <(fzf --zsh)
+  elif [[ -r /usr/share/doc/fzf/examples/key-bindings.zsh ]]; then
+    source /usr/share/doc/fzf/examples/key-bindings.zsh   # older fzf from apt
+  fi
+fi
 
-# Uncomment the following line to disable auto-setting terminal title.
-# DISABLE_AUTO_TITLE="true"
+for f in path completion; do
+  [[ -f "$HOME/Documents/development/google-cloud-sdk/$f.zsh.inc" ]] && source "$HOME/Documents/development/google-cloud-sdk/$f.zsh.inc"
+done
+unset f
 
-# Uncomment the following line to enable command auto-correction.
-# ENABLE_CORRECTION="true"
-
-# Uncomment the following line to display red dots whilst waiting for completion.
-# You can also set it to another string to have that shown instead of the default red dots.
-# e.g. COMPLETION_WAITING_DOTS="%F{yellow}waiting...%f"
-# Caution: this setting can cause issues with multiline prompts in zsh < 5.7.1 (see #5765)
-# COMPLETION_WAITING_DOTS="true"
-
-# Uncomment the following line if you want to disable marking untracked files
-# under VCS as dirty. This makes repository status check for large repositories
-# much, much faster.
-# DISABLE_UNTRACKED_FILES_DIRTY="true"
-
-# Uncomment the following line if you want to change the command execution time
-# stamp shown in the history command output.
-# You can set one of the optional three formats:
-# "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
-# or set a custom format using the strftime function format specifications,
-# see 'man strftime' for details.
-# HIST_STAMPS="mm/dd/yyyy"
-
-# Would you like to use another custom folder than $ZSH/custom?
-# ZSH_CUSTOM=/path/to/new-custom-folder
-
-# Which plugins would you like to load?
-# Standard plugins can be found in $ZSH/plugins/
-# Custom plugins may be added to $ZSH_CUSTOM/plugins/
-# Example format: plugins=(rails git textmate ruby lighthouse)
-# Add wisely, as too many plugins slow down shell startup.
-plugins=(
-  git
-  git
-  python
-  autojump
-)
-
-# alias python='python3'
-alias vim='nvim'
-alias vi='nvim'
-alias oldvim='\vim'
-
-source $ZSH/oh-my-zsh.sh
-
-
-function gitamp() {
-    git add .
-    git commit -a -m "$1"
-    git push
+# ---------- Functions ----------
+# Add everything, commit and push. Stops if a new file looks like a secret, a
+# database dump, or is over 10 MB; run `git add` on it yourself if it is intended.
+gitamp() {
+  [[ -n $1 ]] || { echo "usage: gitamp \"message\"" >&2; return 1; }
+  local root f
+  root=$(git rev-parse --show-toplevel) || return 1
+  local -a risky big
+  while IFS= read -r -d '' f; do
+    big=("$root/$f"(N.LM+10))
+    if [[ ${f:t} == (.env|.env.*|*.pem|*.key|*.p12|*.sql|*.dump|*.local|id_rsa*|id_ed25519*) && ${f:t} != *.(example|sample|template) ]] || (( $#big )); then
+      risky+=("$f")
+    fi
+  done < <(git -C "$root" ls-files -z --others --exclude-standard)
+  if (( $#risky )); then
+    echo "gitamp: nothing committed, check these new files first:" >&2
+    printf '  %s\n' "${risky[@]}" >&2
+    return 1
+  fi
+  git add . && git commit -a -m "$1" && git push
 }
 
-# User configuration
-
-# export MANPATH="/usr/local/man:$MANPATH"
-
-# You may need to manually set your language environment
-# export LANG=en_US.UTF-8
-
-# Preferred editor for local and remote sessions
-# if [[ -n $SSH_CONNECTION ]]; then
-#   export EDITOR='vim'
-# else
-#   export EDITOR='mvim'
-# fi
-
-# Compilation flags
-# export ARCHFLAGS="-arch x86_64"
-
-# Set personal aliases, overriding those provided by oh-my-zsh libs,
-# plugins, and themes. Aliases can be placed here, though oh-my-zsh
-# users are encouraged to define aliases within the ZSH_CUSTOM folder.
-# For a full list of active aliases, run `alias`.
-#
-# autoload -U promptinit; promptinit
-# prompt spaceship
-# Example aliases
-# alias zshconfig="mate ~/.zshrc"
-# alias ohmyzsh="mate ~/.oh-my-zsh"
-export LANG=en_US.UTF-8
-[ -f /opt/homebrew/etc/profile.d/autojump.sh ] && . /opt/homebrew/etc/profile.d/autojump.sh
-
-eval "$(/opt/homebrew/bin/brew shellenv)"
-
-# export GOPATH=$HOME/go
-# export PATH=$PATH:$GOPATH/bin
-
-# The next line updates PATH for the Google Cloud SDK.
-if [ -f "$HOME/Documents/development/google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/Documents/development/google-cloud-sdk/path.zsh.inc"; fi
-[[ -s $(brew --prefix)/etc/profile.d/autojump.sh ]] && . $(brew --prefix)/etc/profile.d/autojump.sh
-
-# The next line enables shell command completion for gcloud.
-if [ -f "$HOME/Documents/development/google-cloud-sdk/completion.zsh.inc" ]; then . "$HOME/Documents/development/google-cloud-sdk/completion.zsh.inc"; fi
-
-# if type brew &>/dev/null; then
-#    FPATH=$(brew --prefix)/share/zsh-completions:$FPATH
-
-#    autoload -Uz compinit
-#    compinit
-# fi
-
-export PATH="/usr/local/bin:$PATH"
-export PATH="$PATH:$HOME/Documents/development/flutter-sdk/bin"
-export PATH="$PATH":"$HOME/.pub-cache/bin"
-
-# Add RVM to PATH for scripting. Make sure this is the last PATH variable change.
-export PATH="$PATH:$HOME/.rvm/bin"
-export NVM_DIR="$HOME/.nvm"
-[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && . "/opt/homebrew/opt/nvm/nvm.sh"
-[ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && . "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"
-
-#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
-export SDKMAN_DIR="$HOME/.sdkman"
-[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
-export PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"
-export PATH="$HOME/.local/bin:$PATH"
 # Machine-specific settings and secrets (never committed)
-[ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
+[[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
+true

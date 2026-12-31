@@ -24,11 +24,19 @@ link zsh/zshrc              "$HOME/.zshrc"
 
 [ "${1:-}" = "--links-only" ] && exit 0
 
-if ! command -v brew >/dev/null; then
-  echo "Install Homebrew first: https://brew.sh" >&2
+if [ "$(uname)" = Darwin ]; then
+  brew bundle --file="$DOTFILES/Brewfile"
+fi
+
+# On Linux/WSL install these yourself (apt's Neovim is usually too old)
+missing=""
+for tool in git zsh curl nvim tmux rg fzf node npm uv; do
+  command -v "$tool" >/dev/null || missing="$missing $tool"
+done
+if [ -n "$missing" ]; then
+  echo "Install these first, then run this again:$missing" >&2
   exit 1
 fi
-brew bundle --file="$DOTFILES/Brewfile"
 
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
   RUNZSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"

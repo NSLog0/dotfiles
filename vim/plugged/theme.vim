@@ -18,4 +18,4 @@
 
 set background=dark
 " colorscheme everforest
-colorscheme tokyonight-moon
+silent! colorscheme tokyonight-moon " silent: not there yet on the first install

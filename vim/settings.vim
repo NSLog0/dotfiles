@@ -38,6 +38,19 @@ autocmd BufLeave *.{js,jsx,ts,tsx,py} :syntax sync clear
 "           uv pip install --python ~/.local/share/nvim/python/bin/python pynvim jedi-language-server autopep8
 let g:python3_host_prog = expand('~/.local/share/nvim/python/bin/python')
 
+" WSL: copy and paste through the Windows clipboard, for both "* and "+.
+" clip.exe reads UTF-16; plain UTF-8 would garble Thai text.
+if has('nvim') && has('wsl') && executable('clip.exe')
+  let s:copy = ['sh', '-c', 'iconv -f UTF-8 -t UTF-16LE | clip.exe']
+  let s:paste = ['sh', '-c', 'powershell.exe -NoLogo -NoProfile -NonInteractive -Command "[Console]::OutputEncoding = [Text.Encoding]::UTF8; [Console]::Write((Get-Clipboard -Raw))" | tr -d "\r"']
+  let g:clipboard = {
+        \ 'name': 'wsl-windows',
+        \ 'copy': {'+': s:copy, '*': s:copy},
+        \ 'paste': {'+': s:paste, '*': s:paste},
+        \ 'cache_enabled': 0
+        \}
+endif
+
 " for set vim-polyglot
 " set nocompatible
 
