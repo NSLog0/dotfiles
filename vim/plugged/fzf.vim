@@ -1,3 +1,8 @@
+" Plain Vim only; Neovim mappings are in nvim-extras.vim
+if has('nvim')
+  finish
+endif
+
 "export FZF_DEFAULT_COMMAND='rg --files --follow --hidden'
 
 noremap  <leader>find :Files<CR>

@@ -1,3 +1,8 @@
+" Plain Vim only; Neovim mappings are in nvim-extras.vim
+if has('nvim')
+  finish
+endif
+
 nnoremap <leader>d :NERDTreeToggle<CR>
 
 let NERDTreeHighlightCursorline =0

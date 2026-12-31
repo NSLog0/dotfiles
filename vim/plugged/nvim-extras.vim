@@ -1,18 +1,30 @@
-" Neovim-only extras: snacks, which-key, diffview, render-markdown, smear-cursor
-if !has('nvim') || !isdirectory(get(get(g:plugs, 'which-key.nvim', {}), 'dir', ''))
+" Neovim-only extras: snacks, autopairs, which-key, diffview, render-markdown
+if !has('nvim')
   finish
 endif
+" Skip until everything is installed, e.g. on the first :PlugInstall
+for s:name in ['snacks.nvim', 'nvim-autopairs', 'which-key.nvim', 'render-markdown.nvim']
+  if !isdirectory(get(get(g:plugs, s:name, {}), 'dir', ''))
+    finish
+  endif
+endfor
 
 nnoremap <silent> <leader>gv <cmd>DiffviewOpen<CR>
 nnoremap <silent> <leader>u <cmd>lua Snacks.picker.undo()<CR>
 
-" auto-pairs cannot wrap the Lua <CR> mapping in snacks' input windows
-autocmd FileType snacks_picker_input,snacks_input let b:autopairs_loaded = 1
+nnoremap <silent> <leader>d <cmd>lua Snacks.explorer()<CR>
+nnoremap <silent> <leader>find <cmd>lua Snacks.picker.files({ hidden = true, follow = true })<CR>
+nnoremap <silent> <leader>a <cmd>lua Snacks.picker.grep()<CR>
+xnoremap <silent> <leader>a <cmd>lua Snacks.picker.grep_word()<CR>
+" In the file explorer, send the file under the cursor to Claude
+autocmd FileType snacks_picker_list nnoremap <buffer> <silent> <leader>cs <cmd>ClaudeCodeTreeAdd<CR>
 
 lua << LUA
 require("snacks").setup({
   bigfile = { enabled = true },
   indent = { enabled = true },
+  explorer = { enabled = true },
+  picker = { enabled = true },
   dashboard = {
     enabled = true,
     -- The default "startup" section needs lazy.nvim, so list the sections here
@@ -27,28 +39,16 @@ require("snacks").setup({
 
 require("render-markdown").setup({})
 
--- "Fire hazard" preset from the smear-cursor README. :SmearCursorToggle turns it off.
-require("smear_cursor").setup({
-  cursor_color = "#ff4000",
-  particles_enabled = true,
-  stiffness = 0.5,
-  trailing_stiffness = 0.2,
-  trailing_exponent = 5,
-  damping = 0.6,
-  gradient_exponent = 0,
-  gamma = 1,
-  never_draw_over_target = true,
-  hide_target_hack = true,
-  particle_spread = 1,
-  particles_per_second = 500,
-  particles_per_length = 50,
-  particle_max_lifetime = 800,
-  particle_max_initial_velocity = 20,
-  particle_velocity_from_cursor = 0.5,
-  particle_damping = 0.15,
-  particle_gravity = -50,
-  min_distance_emit_particles = 0,
-})
+-- <CR> is shared: accept the coc completion if its menu is open, else let
+-- autopairs open an indented block. This replaces the mapping in coc.vim.
+local autopairs = require("nvim-autopairs")
+autopairs.setup({ map_cr = false, disable_filetype = { "snacks_picker_input", "snacks_input" } })
+vim.keymap.set("i", "<CR>", function()
+  if vim.fn["coc#pum#visible"]() ~= 0 then
+    return vim.fn["coc#pum#confirm"]()
+  end
+  return autopairs.autopairs_cr()
+end, { expr = true, replace_keycodes = false, silent = true })
 
 -- Descriptions shown after pressing <leader>. Mappings are defined elsewhere.
 local wk = require("which-key")
