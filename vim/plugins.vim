@@ -22,7 +22,6 @@ Plug 'janko-m/vim-test'
 Plug 'junegunn/vim-emoji'
 Plug 'neoclide/coc.nvim', {'branch': 'release'}
 Plug 'junegunn/vim-easy-align'
-Plug 'hashivim/vim-terraform'
 Plug 'folke/tokyonight.nvim'
 if has('nvim')
   Plug 'folke/snacks.nvim'

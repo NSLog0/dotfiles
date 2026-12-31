@@ -53,7 +53,6 @@ let g:coc_global_extensions = [
       \ 'coc-json',
       \ 'coc-jedi',
       \ 'coc-snippets',
-      \ 'coc-go',
       \ 'coc-yank',
       \ 'coc-yaml',
       \ 'coc-vimlsp',

@@ -14,6 +14,7 @@ set undofile
 autocmd BufReadPre,BufNewFile .env*,*.local,*.pem,*.key,/tmp/*,/private/tmp/* setlocal noundofile
 
 nnoremap <silent> <leader>gv <cmd>DiffviewOpen<CR>
+nnoremap <silent> <leader>k <cmd>lua Snacks.picker.keymaps()<CR>
 nnoremap <silent> <leader>gl <cmd>lua Snacks.picker.git_log()<CR>
 nnoremap <silent> <leader>u <cmd>lua Snacks.picker.undo()<CR>
 
@@ -58,12 +59,29 @@ end, { expr = true, replace_keycodes = false, silent = true })
 -- Descriptions shown after pressing <leader>. Mappings are defined elsewhere.
 local wk = require("which-key")
 wk.setup({ delay = 400 })
-wk.add({
+local keys = {
   { "<leader>w", desc = "บันทึกไฟล์" },
   { "<leader>q", desc = "ปิดหน้าต่าง" },
   { "<leader>d", desc = "เปิด/ปิด file tree" },
   { "<leader>a", desc = "ค้นหาข้อความทั้งโปรเจค" },
   { "<leader>u", desc = "ประวัติ undo" },
+  { "<leader>k", desc = "ค้นหา keymap ทั้งหมด" },
+  -- Mappings without <leader>
+  { "gd", desc = "ไปที่จุดประกาศ" },
+  { "gy", desc = "ไปที่ type" },
+  { "gi", desc = "ไปที่ implementation" },
+  { "gr", desc = "ดูที่ที่ถูกเรียกใช้" },
+  { "ga", desc = "จัดแนวข้อความ (EasyAlign)", mode = { "n", "x" } },
+  { "[g", desc = "error ก่อนหน้า" },
+  { "]g", desc = "error ถัดไป" },
+  { "K", desc = "ดูเอกสาร / type" },
+  { "H", desc = "ไปต้นบรรทัด", mode = { "n", "x" } },
+  { "L", desc = "ไปท้ายบรรทัด", mode = { "n", "x" } },
+  { "W", desc = "คำสั่งหน้าต่าง (เหมือน Ctrl-w)" },
+  { "z/", desc = "ไฮไลต์คำใต้เคอร์เซอร์" },
+  { "<C-s>", desc = "บันทึกไฟล์" },
+  { "<CR>", desc = "แทรกบรรทัดใหม่" },
+  { "<Space>", desc = "แทรกช่องว่าง" },
   { "<leader>/", desc = "comment / uncomment" },
   { "<leader>e", desc = "copy ไป clipboard", mode = "x" },
   { "<leader>tab", desc = "ย้ายหน้าต่างไป tab ใหม่" },
@@ -94,5 +112,29 @@ wk.add({
   { "<leader>cn", desc = "ไม่รับ diff" },
   { "<leader>bbt", desc = "เปิด terminal ด้านล่าง" },
   { "<leader>sr", desc = "โหลด config ใหม่" },
+}
+wk.add(vim.deepcopy(keys)) -- which-key modifies the table it is given
+
+-- Copy the descriptions onto the mappings themselves, so <leader>k can search them.
+-- Runs after startup because some plugins define their mappings late.
+vim.api.nvim_create_autocmd("VimEnter", {
+  callback = vim.schedule_wrap(function()
+    for _, key in ipairs(keys) do
+      local modes = key.mode or "n"
+      for _, mode in ipairs(type(modes) == "table" and modes or { modes }) do
+        local map = key.desc and vim.fn.maparg(key[1], mode, false, true) or {}
+        if map.lhs and map.buffer == 0 then
+          vim.keymap.set(mode, key[1], map.callback or map.rhs:gsub("<SID>", "<SNR>" .. map.sid .. "_"), {
+            desc = key.desc,
+            expr = map.expr == 1,
+            silent = map.silent == 1,
+            nowait = map.nowait == 1,
+            remap = map.noremap == 0,
+            replace_keycodes = map.expr == 1 and map.replace_keycodes == 1 or nil,
+          })
+        end
+      end
+    end
+  end),
 })
 LUA
