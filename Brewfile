@@ -13,4 +13,5 @@ brew "node"
 brew "yarn"
 brew "uv"
 
+cask "ghostty"
 cask "font-hack-nerd-font"

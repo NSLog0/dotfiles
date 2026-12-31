@@ -1,0 +1,11 @@
+# Reload with Cmd+Shift+, | All options: ghostty +show-config --default --docs
+theme = TokyoNight Moon
+font-family = Hack Nerd Font Mono
+font-size = 14
+# Thai: Hack has none, and Ayuthaya (built into macOS) is the one that fits the cell width
+font-codepoint-map = U+0E00-U+0E7F=Ayuthaya
+window-padding-x = 8
+window-padding-y = 6
+
+# Left Option works as Alt, for tmux (Alt+arrows) and fzf (Alt-C)
+macos-option-as-alt = left

@@ -21,6 +21,9 @@ link nvim/init.vim          "$HOME/.config/nvim/init.vim"
 link nvim/coc-settings.json "$HOME/.config/nvim/coc-settings.json"
 link tmux/tmux.conf         "$HOME/.tmux.conf"
 link zsh/zshrc              "$HOME/.zshrc"
+if [ "$(uname)" = Darwin ]; then
+  link ghostty/config       "$HOME/.config/ghostty/config"
+fi
 
 [ "${1:-}" = "--links-only" ] && exit 0
 

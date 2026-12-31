@@ -1,6 +1,6 @@
 # dotfiles
 
-Neovim, zsh and tmux setup for macOS and Linux/WSL, mainly for TypeScript, React and Python.
+Neovim, zsh, tmux and Ghostty setup for macOS and Linux/WSL, mainly for TypeScript, React and Python.
 
 ## Install
 
