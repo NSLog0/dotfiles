@@ -57,7 +57,6 @@ let g:coc_global_extensions = [
       \ 'coc-yank',
       \ 'coc-yaml',
       \ 'coc-vimlsp',
-      \ '@raidou/coc-prettier-v3',
       \ 'coc-eslint',
       \ 'coc-highlight',
       \ 'coc-html']
@@ -75,8 +74,6 @@ endif
 let g:coc_snippet_next = '<S-Tab>'
 
 autocmd CursorHold * silent call CocActionAsync('highlight')
-
-command! -nargs=0 Prettier :CocCommand prettier.formatFile
 
 " " Mappings for CoCList
 " " Show all diagnostics.

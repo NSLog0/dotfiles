@@ -3,7 +3,6 @@ Plug 'leafgarland/typescript-vim'
 Plug 'pangloss/vim-javascript'
 Plug 'maxmellon/vim-jsx-pretty'
 Plug 'airblade/vim-gitgutter'
-Plug 'tpope/vim-commentary'
 Plug 'vim-airline/vim-airline'
 Plug 'vim-airline/vim-airline-themes'
 Plug 'dense-analysis/ale'
@@ -15,16 +14,14 @@ if !has('nvim')
   Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
   Plug 'junegunn/fzf.vim'
   Plug 'jiangmiao/auto-pairs'
+  Plug 'tpope/vim-commentary' " built into Neovim as gc
 endif
 Plug 'tpope/vim-sleuth'
 Plug 'tpope/vim-fugitive'
 Plug 'janko-m/vim-test'
-Plug 'junegunn/gv.vim'
 Plug 'junegunn/vim-emoji'
 Plug 'neoclide/coc.nvim', {'branch': 'release'}
 Plug 'junegunn/vim-easy-align'
-Plug 'sainnhe/everforest'
-Plug 'arcticicestudio/nord-vim'
 Plug 'hashivim/vim-terraform'
 Plug 'folke/tokyonight.nvim'
 if has('nvim')

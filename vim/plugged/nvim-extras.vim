@@ -9,7 +9,12 @@ for s:name in ['snacks.nvim', 'nvim-autopairs', 'which-key.nvim', 'render-markdo
   endif
 endfor
 
+" Keep undo history after closing a file, except for files likely to hold secrets
+set undofile
+autocmd BufReadPre,BufNewFile .env*,*.local,*.pem,*.key,/tmp/*,/private/tmp/* setlocal noundofile
+
 nnoremap <silent> <leader>gv <cmd>DiffviewOpen<CR>
+nnoremap <silent> <leader>gl <cmd>lua Snacks.picker.git_log()<CR>
 nnoremap <silent> <leader>u <cmd>lua Snacks.picker.undo()<CR>
 
 nnoremap <silent> <leader>d <cmd>lua Snacks.explorer()<CR>
@@ -70,6 +75,7 @@ wk.add({
   { "<leader>gd", desc = "diff ไฟล์นี้" },
   { "<leader>gb", desc = "blame" },
   { "<leader>gv", desc = "diff ทุกไฟล์" },
+  { "<leader>gl", desc = "git log" },
   { "<leader>h", group = "git hunk" },
   { "<leader>hp", desc = "ดูจุดที่แก้" },
   { "<leader>hs", desc = "stage จุดนี้" },
