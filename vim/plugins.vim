@@ -11,7 +11,10 @@ Plug 'tpope/vim-commentary'
 Plug 'vim-airline/vim-airline'
 Plug 'vim-airline/vim-airline-themes'
 Plug 'dense-analysis/ale'
-Plug 'Yggdroot/indentLine'
+if !has('nvim')
+  Plug 'Yggdroot/indentLine' " Neovim uses snacks.indent
+endif
+Plug 'tpope/vim-sleuth'
 Plug 'tpope/vim-fugitive'
 Plug 'janko-m/vim-test'
 Plug 'junegunn/gv.vim'
@@ -26,5 +29,9 @@ Plug 'folke/tokyonight.nvim'
 if has('nvim')
   Plug 'folke/snacks.nvim'
   Plug 'coder/claudecode.nvim'
+  Plug 'folke/which-key.nvim'
+  Plug 'dlyongemallo/diffview-plus.nvim'
+  Plug 'MeanderingProgrammer/render-markdown.nvim'
+  Plug 'sphamba/smear-cursor.nvim'
 endif
 call plug#end()

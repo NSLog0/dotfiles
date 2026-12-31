@@ -29,7 +29,7 @@ set modelines=10 " file level vim config
 set tabstop=2 shiftwidth=2 softtabstop=2 smarttab expandtab nocindent autoindent
 
 " file setting
-autocmd FileType python : set tabstop=4 shiftwidth=4 softtabstop=4 smarttab expandtab nocindent autoindent
+autocmd FileType python setlocal tabstop=4 shiftwidth=4 softtabstop=4 smarttab expandtab nocindent autoindent
 autocmd BufEnter *.{js,jsx,ts,tsx,py} :syntax sync fromstart
 autocmd BufLeave *.{js,jsx,ts,tsx,py} :syntax sync clear
 
